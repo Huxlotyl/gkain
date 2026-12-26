@@ -10,7 +10,7 @@ export default function Home() {
   const [location, setLocation] = useState("");
   const [useCurrentLocation, setUseCurrentLocation] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
-  const [radius, setRadius] = useState(5);
+  const [radius, setRadius] = useState(0.2);
   const [coordinates, setCoordinates] = useState<{
     lat: number;
     lng: number;
@@ -228,14 +228,17 @@ export default function Home() {
                   </label>
 
                   <span className="rounded-md bg-[#F1F0ED] px-3 py-1 text-sm font-semibold text-[#30343B]">
-                    {radius} km
+                    {radius < 1
+                      ? `${Math.round(radius * 1000)} m`
+                      : `${Number(radius.toFixed(1))} km`}
                   </span>
                 </div>
 
                 <input
                   type="range"
-                  min="1"
+                  min="0.1"
                   max="20"
+                  step = "0.1"
                   value={radius}
                   onChange={(event) =>
                     setRadius(Number(event.target.value))
