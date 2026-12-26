@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LocateFixed, MapPin } from "lucide-react";
 import { motion } from "framer-motion";
 import type { FormEvent } from "react";
 
@@ -113,15 +114,15 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F8F8F6] text-[#30343B]">
+    <main className="min-h-screen bg-[#FFF8EC] text-[#30343B]">
 
       {/* Header */}
-      <header className="flex flex-col items-center px-6 py-7">
-        <h1 className="font-display text-4xl font-bold tracking-normal text-[#E4775C]">
+      <header className="flex flex-col items-center px-6 py-7 mb-5">
+        <h1 className="font-display text-4xl font-bold tracking-normal text-[#F47721]">
           G Kain?
         </h1>
 
-        <p className="mt-1 text-xs tracking-wide text-[#73777D]">
+        <p className="mt-1 text-xs tracking-wide text-[#2C241F]">
           Hanap tayo ng swak sa cravings mo!
         </p>
       </header>
@@ -133,10 +134,94 @@ export default function Home() {
         <div className="flex flex-col gap-5">
 
           {/* Combined map and location panel */}
-          <div className="overflow-hidden rounded-md border border-[#E6E5E1] bg-white">
-            
-            {/* Map */}
-            <div className="relative h-[420px] overflow-hidden bg-[#F1F0ED]">
+          <div className="rounded-md border border-[#E6E5E1] bg-white p-4">
+
+            {/* Location heading */}
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="flex items-center gap-1 text-lg font-display font-normal tracking-normal text-[#2C241F]">
+                  <MapPin size={25} fill="#F47721" className="text-white" />
+                  Your location
+                </h2>
+
+                <p className="mt-1 text-xs text-[#73777D]">
+                  Where should we search?
+                </p>
+              </div>
+
+              {/* Current location button */}
+              <button
+                type="button"
+                onClick={handleCurrentLocation}
+                disabled={isLocating}
+                className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                  isLocating
+                    ? "cursor-wait bg-[#FFF0C7] text-[#2C241F]"
+                    : useCurrentLocation
+                    ? "bg-[#E6F3E9] text-[#39834D] hover:bg-[#D9EBDD]"
+                    : "bg-[#FFF0C7] text-[#2C241F] hover:bg-[#E8E7E3]"
+                }`}
+              >
+                {isLocating ? (
+                  <svg
+                    className="h-3.5 w-3.5 animate-spin"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                    />
+                  </svg>
+                ) : useCurrentLocation ? null : (
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M12 2V5 M12 19V22 M2 12H5 M19 12H22"
+                      stroke="#806B5E"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="7"
+                      stroke="#806B5E"
+                      strokeWidth="2"
+                    />
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="3"
+                      fill="#F47721"
+                    />
+                  </svg>
+                )}
+
+                {isLocating
+                  ? "Getting your location..."
+                  : useCurrentLocation
+                  ? "✓ Using your current location"
+                  : "Use current location"}
+              </button>
+            </div>
+
+            {/* Inset Map */}
+            <div className="relative h-[420px] overflow-hidden rounded-md bg-[#F1F0ED]">
               <MapView
                 coordinates={coordinates}
                 radius={radius}
@@ -150,61 +235,7 @@ export default function Home() {
             </div>
 
             {/* Location controls */}
-            <div className="border-t border-[#E6E5E1] p-5">
-
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="font-display text-lg font-normal text-[#30343B]">
-                    Your location
-                  </h2>
-
-                  <p className="mt-1 text-xs text-[#73777D]">
-                    Where should we search?
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleCurrentLocation}
-                  disabled={isLocating}
-                  className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                    isLocating
-                      ? "cursor-wait bg-[#F1F0ED] text-[#73777D]"
-                      : useCurrentLocation
-                      ? "bg-[#E6F3E9] text-[#39834D] hover:bg-[#D9EBDD]"
-                      : "bg-[#F1F0ED] text-[#30343B] hover:bg-[#E8E7E3]"
-                  }`}
-                >
-                  {isLocating ? (
-                    <>
-                      <svg
-                        className="h-3.5 w-3.5 animate-spin"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                      >
-                        <circle
-                          className="opacity-25"
-                          cx="12"
-                          cy="12"
-                          r="10"
-                          stroke="currentColor"
-                          strokeWidth="4"
-                        />
-                        <path
-                          className="opacity-75"
-                          fill="currentColor"
-                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                        />
-                      </svg>
-                      Getting your location...
-                    </>
-                  ) : useCurrentLocation ? (
-                    "✓ Using your current location"
-                  ) : (
-                    "◎ Use current location"
-                  )}
-                </button>
-              </div>
+            <div className="mt-4">
 
               {/* Location input */}
               <input
@@ -217,7 +248,7 @@ export default function Home() {
                   setMessage("");
                 }}
                 placeholder="Enter a city, town, or address"
-                className="mt-4 w-full rounded-md border border-[#E6E5E1] bg-[#F8F8F6] px-4 py-3 text-sm outline-none transition placeholder:text-[#A0A1A2] focus:border-[#E4775C]"
+                className="w-full rounded-lg border border-[#EADFD2] bg-[#FFF9F2] px-4 py-3 text-sm outline-none transition placeholder:text-[#806B5E]"
               />
 
               {/* Proximity slider */}
@@ -238,7 +269,7 @@ export default function Home() {
                   type="range"
                   min="0.1"
                   max="20"
-                  step = "0.1"
+                  step="0.1"
                   value={radius}
                   onChange={(event) =>
                     setRadius(Number(event.target.value))
@@ -247,7 +278,7 @@ export default function Home() {
                 />
 
                 <div className="flex justify-between text-xs text-[#A0A1A2]">
-                  <span>1 km</span>
+                  <span>100 m</span>
                   <span>20 km</span>
                 </div>
               </div>
