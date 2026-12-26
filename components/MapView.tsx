@@ -6,7 +6,9 @@ import {
   AdvancedMarker,
   Pin,
   Circle,
+  useMap,
 } from "@vis.gl/react-google-maps";
+import { useEffect, useRef } from "react";
 
 type Coordinates = {
   lat: number;
@@ -22,6 +24,29 @@ const DEFAULT_CENTER = {
   lat: 12.8797,
   lng: 121.7740,
 };
+
+function MapController({ coordinates, radius }: { coordinates: Coordinates | null; radius: number }) {
+  const map = useMap();
+  
+  useEffect(() => {
+    if (!map || !coordinates) return;
+
+    const latOffset = radius / 111;                                                     // Approximate conversion from km to degrees latitude
+    const lngOffset = radius / (111 * Math.cos(coordinates.lat * (Math.PI / 180)));     // Approximate conversion from km to degrees longitude
+
+    const bounds = {
+      north: coordinates.lat + latOffset,
+      south: coordinates.lat - latOffset,
+      east: coordinates.lng + lngOffset,
+      west: coordinates.lng - lngOffset,
+    };
+
+    map.fitBounds(bounds, 50);
+
+  }, [map, coordinates, radius]);
+
+  return null;
+}
 
 export default function MapView({
   coordinates,
@@ -43,26 +68,24 @@ export default function MapView({
   return (
     <APIProvider apiKey={apiKey}>
       <Map
-        key={
-          coordinates
-            ? `${coordinates.lat}-${coordinates.lng}`
-            : "default"
-        }
-        defaultCenter={mapCenter}
-        defaultZoom={coordinates ? 15 : 6}
-        disableDefaultUI={false}
+        defaultCenter={DEFAULT_CENTER}
+        defaultZoom={5}
         mapId="DEMO_MAP_ID"
         mapTypeControl={false}
         streetViewControl={false}
         fullscreenControl={false}
         zoomControl={true}
+        scrollwheel={true}
         clickableIcons={false}
-        gestureHandling="cooperative"
+        gestureHandling="greedy"
+        minZoom={3}
+        maxZoom={20}
         style={{
           width: "100%",
           height: "100%",
         }}
       >
+        <MapController coordinates={coordinates} radius={radius} />
         {coordinates && (
             <>
                 {/* Search radius */}
@@ -76,13 +99,13 @@ export default function MapView({
                 strokeWeight={2}
                 />
 
-                {/* Your location marker */}
+                {/* Location marker */}
                 <AdvancedMarker
                 position={coordinates}
                 title="Your location"
                 >
                 <Pin
-                    background="#4285F4"
+                    background="#fab30f"
                     borderColor="#FFFFFF"
                     glyphColor="#FFFFFF"
                 />
