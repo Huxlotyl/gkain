@@ -4,11 +4,17 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import type { FormEvent } from "react";
 
+import MapView from "@/components/MapView";
+
 export default function Home() {
   const [location, setLocation] = useState("");
   const [useCurrentLocation, setUseCurrentLocation] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
   const [radius, setRadius] = useState(5);
+  const [coordinates, setCoordinates] = useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
   
   type CuisinePreference = "neutral" | "include" | "exclude";
   const cuisineOptions = ["Filipino", "Japanese", "Korean", "Chinese", "Italian", "American", "Thai", "Indian", "Other"];
@@ -38,6 +44,11 @@ export default function Home() {
         setLocation(
           latitude.toFixed(5) + ", " + longitude.toFixed(5)
         );
+
+        setCoordinates({
+          lat: latitude,
+          lng: longitude,
+        });
 
         setUseCurrentLocation(true);
         setIsLocating(false);
@@ -123,52 +134,19 @@ export default function Home() {
 
           {/* Combined map and location panel */}
           <div className="overflow-hidden rounded-md border border-[#E6E5E1] bg-white">
-
+            
             {/* Map */}
             <div className="relative h-[420px] overflow-hidden bg-[#F1F0ED]">
-
-              {/* Map background */}
-              <div
-                className="absolute inset-0 opacity-60"
-                style={{
-                  backgroundImage:
-                    "linear-gradient(35deg, transparent 47%, #FFFFFF 48%, #FFFFFF 52%, transparent 53%), linear-gradient(125deg, transparent 47%, #FFFFFF 48%, #FFFFFF 52%, transparent 53%)",
-                  backgroundSize: "110px 110px",
-                }}
+              <MapView
+                coordinates={coordinates}
+                radius={radius}
               />
 
-              {/* Decorative areas */}
-              <div className="absolute left-8 top-8 h-24 w-32 rounded-[35%] bg-[#E4E3DD]" />
-              <div className="absolute bottom-8 right-8 h-28 w-36 rounded-[35%] bg-[#E4E3DD]" />
-              <div className="absolute right-16 top-16 h-14 w-20 rounded-[35%] bg-[#EAE9E4]" />
-
-              {/* Main roads */}
-              <div className="absolute left-[-10%] top-1/2 h-5 w-[120%] rotate-[-12deg] bg-white" />
-              <div className="absolute left-1/2 top-[-20%] h-[140%] w-5 rotate-[15deg] bg-white" />
-              
-              {/* Search radius shade */}
-              <div
-                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#E4775C]/40 bg-[#E4775C]/15 transition-all duration-300 ease-out"
-                style={{
-                  width: `${50 + ((radius - 1) / 19) * 300}px`,
-                  height: `${50 + ((radius - 1) / 19) * 300}px`,
-                }}
-              />
-              {/* Location marker */}
-              <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full border-4 border-white bg-[#E4775C] text-xl text-white shadow-md">
-                  ●
+              {!coordinates && (
+                <div className="absolute bottom-4 left-4 rounded-md bg-white/95 px-3 py-2 text-xs text-[#73777D] shadow-sm">
+                  Use your current location to show your search area.
                 </div>
-
-                <span className="mt-2 rounded-md bg-white px-3 py-1 text-xs font-semibold text-[#30343B] shadow-sm">
-                  You
-                </span>
-              </div>
-
-              {/* Map notice */}
-              <div className="absolute bottom-4 left-4 rounded-md bg-white/90 px-3 py-2 text-xs text-[#73777D] shadow-sm">
-                Interactive map coming soon
-              </div>
+              )}
             </div>
 
             {/* Location controls */}
@@ -234,6 +212,7 @@ export default function Home() {
                 value={location}
                 onChange={(event) => {
                   setLocation(event.target.value);
+                  setCoordinates(null);
                   setUseCurrentLocation(false);
                   setMessage("");
                 }}
